@@ -412,6 +412,15 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapGet("/", () => Results.Ok(new
+{
+    application = "InventoryPro API",
+    status = "Running",
+    documentation = "/swagger",
+    health = "/health/live"
+})).AllowAnonymous();
+
+
 app.MapGet("/health/live", () => Results.Ok(new { status = "Healthy" }))
     .AllowAnonymous();
 

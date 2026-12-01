@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BrightLeaf Digital – Services</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: sans-serif; max-width: 900px; margin: 0 auto; padding: 1rem; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+    .btn {
+      padding: 0.4rem 1rem;
+      border: 2px solid #2d6a4f;
+      background: #fff;
+      color: #2d6a4f;
+      cursor: pointer;
+      border-radius: 4px;
+      font: inherit;
+    }
+    .btn:hover { background: #e9f3ee; }
+    .btn:focus-visible { outline: 3px solid #95d5b2; outline-offset: 2px; }
+    .btn.active {
+      background: #2d6a4f;
+      color: #fff;
+      /* BUG 1 FIX: removed "pointer-events: none". It blocked all mouse events on the
+         active button, so it could never be clicked again (and lost its hover/cursor).
+         The active state is now purely visual and the button stays clickable. */
+    }
+
+    .cards { display: flex; flex-wrap: wrap; gap: 1rem; }
+    .card {
+      /* 3 per row: (100% - 2 gaps of 1rem) / 3 */
+      width: calc((100% - 2rem) / 3);
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .card img { display: block; width: 100%; height: 120px; object-fit: cover; background: #e9f3ee; }
+    .card-body { padding: 0.75rem; }
+    .card h3 { margin: 0 0 0.25rem; font-size: 1rem; }
+    .card p { margin: 0; font-size: 0.85rem; color: #555; }
+
+    #result-count { font-weight: bold; margin-bottom: 0.5rem; display: block; }
+    .hidden { display: none; }
+
+    /* Responsive: 2 per row on tablets, 1 per row on phones */
+    @media (max-width: 700px) { .card { width: calc((100% - 1rem) / 2); } }
+    @media (max-width: 440px) { .card { width: 100%; } }
+  </style>
+</head>
+<body>
+  <h1>Our Services</h1>
+  <span id="result-count" aria-live="polite">6 results</span>
+
+  <div class="filters">
+    <button class="btn active" data-filter="all">All</button>
+    <button class="btn" data-filter="copywriting">Copywriting</button>
+    <button class="btn" data-filter="seo">SEO</button>
+    <button class="btn" data-filter="social">Social Media</button>
+  </div>
+
+  <div class="cards">
+    <!-- BUG 3 FIX (all six cards): src changed from 'imgs/card-thumb.png' to
+         'img/card-thumb.png'. The folder is named "img", not "imgs", so the old path 404'd
+         and every card showed a broken image. -->
+    <div class="card" data-category="copywriting">
+      <img src="img/card-thumb.png" alt="Blog Writing" />
+      <div class="card-body">
+        <h3>Blog Writing</h3>
+        <p>Long-form articles that convert AU audiences.</p>
+      </div>
+    </div>
+    <div class="card" data-category="copywriting">
+      <img src="img/card-thumb.png" alt="Email Campaigns" />
+      <div class="card-body">
+        <h3>Email Campaigns</h3>
+        <p>Nurture sequences written to drive bookings.</p>
+      </div>
+    </div>
+    <div class="card" data-category="seo">
+      <img src="img/card-thumb.png" alt="Technical SEO" />
+      <div class="card-body">
+        <h3>Technical SEO</h3>
+        <p>Core Web Vitals audits and schema markup.</p>
+      </div>
+    </div>
+    <div class="card" data-category="seo">
+      <img src="img/card-thumb.png" alt="Local SEO" />
+      <div class="card-body">
+        <h3>Local SEO</h3>
+        <p>Google Business optimisation for AU regions.</p>
+      </div>
+    </div>
+    <div class="card" data-category="social">
+      <img src="img/card-thumb.png" alt="Instagram Management" />
+      <div class="card-body">
+        <h3>Instagram Management</h3>
+        <p>Content calendars and community engagement.</p>
+      </div>
+    </div>
+    <div class="card" data-category="social">
+      <img src="img/card-thumb.png" alt="LinkedIn Strategy" />
+      <div class="card-body">
+        <h3>LinkedIn Strategy</h3>
+        <p>B2B thought-leadership posts for AU firms.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // BUG 2 FIX: the ID was 'resultCount', but the element is id="result-count".
+    // getElementById returned null, so countEl.textContent threw a TypeError.
+    const countEl = document.getElementById('result-count');
+
+    const buttons = document.querySelectorAll('.btn');
+    const cards = document.querySelectorAll('.card');
+
+    function applyFilter(filter) {
+      let visible = 0;
+
+      cards.forEach(function (card) {
+        const show = filter === 'all' || card.dataset.category === filter;
+        card.classList.toggle('hidden', !show);
+        if (show) visible++;
+      });
+
+      countEl.textContent = visible + (visible === 1 ? ' result' : ' results');
+    }
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        // 1. move the active state to the clicked button
+        buttons.forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+
+        // 2 + 3. show/hide matching cards and update the count
+        applyFilter(btn.dataset.filter);
+      });
+    });
+
+    // Sync the count with the initial state
+    applyFilter('all');
+
+    // Safety net: img/card-thumb.png isn't shipped inside this single file, so if it is
+    // missing on your server, swap in an inline placeholder instead of a broken-image icon.
+    const placeholder = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="120" viewBox="0 0 300 120">' +
+      '<rect width="300" height="120" fill="#d8ebe0"/>' +
+      '<path d="M150 28c-22 8-34 28-30 52 22-2 38-16 42-38-6 6-14 10-24 12 8-6 14-14 12-26z" fill="#2d6a4f"/>' +
+      '</svg>'
+    );
+    document.querySelectorAll('.card img').forEach(function (img) {
+      function useFallback() { img.onerror = null; img.src = placeholder; }
+      img.addEventListener('error', useFallback);
+      if (img.complete && img.naturalWidth === 0) useFallback(); // already failed before this script ran
+    });
+  </script>
+</body>
+</html>
