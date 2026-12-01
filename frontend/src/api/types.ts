@@ -62,6 +62,20 @@ export interface RegistrationStatus {
   enabled: boolean
 }
 
+export interface ForgotPasswordInput {
+  email: string
+}
+
+export interface ResetPasswordInput {
+  email: string
+  token: string
+  newPassword: string
+}
+
+export interface PasswordResetResponse {
+  message: string
+}
+
 export interface Product {
   id: number
   name: string

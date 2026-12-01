@@ -24,15 +24,26 @@ import type {
   SalesTrendPoint,
   StockAdjustInput,
   UserRole,
+  ForgotPasswordInput,
+  ResetPasswordInput,
+  PasswordResetResponse,
 } from './types'
 
 export const authApi = {
   registrationStatus: () =>
     api.get<RegistrationStatus>('/auth/registration-status').then((r) => r.data),
+
   login: (email: string, password: string) =>
     api.post<AuthSession>('/auth/login', { email, password }).then((r) => r.data),
+
   register: (body: RegisterInput) =>
     api.post<AuthSession>('/auth/register', body).then((r) => r.data),
+
+  forgotPassword: (body: ForgotPasswordInput) =>
+    api.post<PasswordResetResponse>('/auth/forgot-password', body).then((r) => r.data),
+
+  resetPassword: (body: ResetPasswordInput) =>
+    api.post<PasswordResetResponse>('/auth/reset-password', body).then((r) => r.data),
 }
 
 export const usersApi = {
